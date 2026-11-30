@@ -1,0 +1,29 @@
+# Scribaldo para Arch Linux y derivadas (Manjaro, EndeavourOS, CachyOS…).
+# Instala el paquete ya compilado de la versión publicada; no necesita Rust ni Node.
+#
+# Uso: descarga este archivo en una carpeta vacía y ejecuta  makepkg -si
+# Para otra versión, cambia pkgver.
+
+pkgname=scribaldo-bin
+pkgver=0.14.1
+pkgrel=1
+pkgdesc="Editor Markdown para escritores: notas enlazadas, compilación de libros y exportación a Word, ODT y EPUB"
+arch=('x86_64')
+url="https://mariogabrielg.github.io/Scribaldo/"
+license=('LicenseRef-Scribaldo')
+depends=('webkit2gtk-4.1' 'gtk3' 'hicolor-icon-theme' 'xdg-utils')
+optdepends=(
+  'hunspell-es_mx: corrector ortográfico en español (o cualquier otro hunspell-es_*)'
+  'hunspell-en_us: corrector ortográfico en inglés'
+  'pandoc-cli: exportar a Word, ODT y EPUB sin que Scribaldo descargue Pandoc'
+)
+provides=('scribaldo')
+conflicts=('scribaldo')
+options=('!strip' '!debug')
+source=("https://github.com/mariogabrielg/Scribaldo/releases/download/v${pkgver}/Scribaldo_${pkgver}_amd64.deb")
+# El paquete no está firmado con GPG; para fijar su suma, ejecuta  updpkgsums  antes de makepkg.
+sha256sums=('SKIP')
+
+package() {
+  bsdtar -xf "$srcdir"/data.tar.* -C "$pkgdir"
+}
