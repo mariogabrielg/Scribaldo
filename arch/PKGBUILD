@@ -5,7 +5,7 @@
 # Para otra versión, cambia pkgver.
 
 pkgname=scribaldo-bin
-pkgver=0.14.1
+pkgver=0.14.2
 pkgrel=1
 pkgdesc="Editor Markdown para escritores: notas enlazadas, compilación de libros y exportación a Word, ODT y EPUB"
 arch=('x86_64')
