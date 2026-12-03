@@ -127,7 +127,7 @@ code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 .dark li{padding-left:22px;position:relative}
 .dark li::before{content:"❦\FE0E";position:absolute;left:0;color:var(--gold);font-size:15px;top:1px;font-family:"Noto Sans Symbols 2","Segoe UI Symbol","DejaVu Sans",serif}
 /* descargas */
-.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:36px}.os[hidden]{display:none}
 .os{border:1px solid var(--line);border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:16px}
 .os header{display:flex;align-items:center;gap:12px}
 .os header svg{width:28px;height:28px;fill:var(--ink)}
@@ -338,6 +338,11 @@ estado: revisado
         <div class="btns"><a class="btn btn-ink" id="dl-exe" href="#" data-i="dl.exe">Instalador (.exe)</a><a class="btn btn-line" id="dl-msi" href="#">MSI</a></div>
         <p data-i="dl.win">Windows 10 y 11, 64 bits. El instalador no pide permisos de administrador.</p>
       </div>
+      <div class="os" id="os-mac" hidden>
+        <header><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V16H4zM6 6v8h12V6zM2 17h20v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg><h3>macOS</h3><span class="ver js-ver-dl">0.14.1</span></header>
+        <div class="btns"><a class="btn btn-ink" id="dl-dmg" href="#">.dmg</a></div>
+        <p data-i="dl.mac">macOS 11 o posterior, Apple Silicon e Intel. La primera vez, macOS pedirá confirmarlo: Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente.</p>
+      </div>
       <div class="os">
         <header><svg viewBox="0 0 24 24"><path d="M12 2.5c-2.2 0-3.3 1.9-3.3 4.4 0 1.4.4 2.3-.6 3.7C6.6 12.6 5 15 5.6 17.5c-.9.4-1.8 1-1.4 2s1.7.7 2.8 1.2c1.2.6 2.2.9 3 0 .6-.7 1.2-.6 2 .1.8-.7 1.4-.8 2-.1.8.9 1.8.6 3 0 1.1-.5 2.4-.2 2.8-1.2s-.5-1.6-1.4-2c.6-2.5-1-4.9-2.5-6.9-1-1.4-.6-2.3-.6-3.7 0-2.5-1.1-4.4-3.3-4.4z"/></svg><h3>Linux</h3><span class="ver js-ver-dl">0.14.1</span></header>
         <div class="btns"><a class="btn btn-ink" id="dl-appimage" href="#">AppImage</a><a class="btn btn-line" id="dl-deb" href="#">.deb</a><a class="btn btn-line" id="dl-arch" href="#">Arch · CachyOS</a></div>
@@ -456,6 +461,7 @@ const T = {
     "graph.l1": "Graph of the whole vault or just the open note", "graph.l2": "Nested tags and accent-insensitive search", "graph.l3": "Templates with date, title and cursor",
     "dl.title": "Download it and try everything.", "dl.lede": "Thirty days with every feature, no card required. When you want to keep it, activate your license key.",
     "dl.exe": "Installer (.exe)", "dl.win": "Windows 10 and 11, 64-bit. The installer doesn't ask for administrator rights.",
+    "dl.mac": "macOS 11 or later, Apple Silicon and Intel. The first time, macOS will ask you to confirm: System Settings → Privacy & Security → Open Anyway.",
     "dl.linux": "The AppImage runs on almost any distribution. On Arch and derivatives, install it with its PKGBUILD.",
     "dl.note": "Downloads come from the latest version published on GitHub.",
     "price.title": "One payment. Every version.", "price.lede": "No subscriptions, no cloud accounts. Buy once and get every future update, on Windows and Linux.",
@@ -621,6 +627,7 @@ const PICK = [
   ["dl-msi", (n) => /\.msi$/i.test(n)],
   ["dl-appimage", (n) => /\.appimage$/i.test(n)],
   ["dl-deb", (n) => /\.deb$/i.test(n)],
+  ["dl-dmg", (n) => /\.dmg$/i.test(n)],
 ];
 
 function bodyHtml(body) {
@@ -659,6 +666,8 @@ async function loadReleases() {
     for (const [id, test] of PICK) {
       const a = assets.find((x) => test(x.name));
       if (a) $("#" + id).href = a.browser_download_url;
+      // La tarjeta de macOS aparece solo cuando la versión publicada trae su .dmg.
+      if (a && id === "dl-dmg") $("#os-mac").hidden = false;
     }
     renderLog(list);
   } catch {
